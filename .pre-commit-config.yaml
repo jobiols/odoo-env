@@ -53,25 +53,7 @@ repos:
       - id: pylint
         name: pylint checks
         # data/ contiene fixtures (manifiestos Odoo que son dicts literales
-        # leidos con ast.literal_eval); no es codigo fuente. pyreverse ya los
-        # ignora con --ignore data.
+        # leidos con ast.literal_eval); no es codigo fuente.
         exclude: ^odoo_env/data/
         args:
           - --rcfile=.pylintrc
-
-  - repo: local
-    hooks:
-      - id: pyreverse-plantuml
-        name: pyreverse (PlantUML)
-        entry: >
-          python -m pylint.pyreverse.main
-          -o plantuml
-          -p odoo_env
-          -d doc/uml
-          odoo_env
-          --ignore __pycache__,data
-
-        language: python
-        additional_dependencies:
-          - pylint==4.0.4
-        pass_filenames: false

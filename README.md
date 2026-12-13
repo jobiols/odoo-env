@@ -35,7 +35,7 @@ Functionality
 usage: oe [-h] [-i [CLIENT]] [--org ORG] [-R] [-p] [-w] [-r] [-S] [-s] [-u] [-I MODULE] [-H] [-V] [-Q MODULES] [-c CLIENT] [-v] [-d DATABASE] [-m MODULE] [-f BACKUP_FILE] [--deploy-keys] [--no-deactivate] [--debug] [--prod] [--restore]
           [-y] [--create-test-db] [--test-all] [--base-dir BASE_DIR]
 
-Odoo Environment Manager v0.16.20 - by jeo Software <jorge.obiols@gmail.com>
+Odoo Environment Manager v0.17.0 - by jeo Software <jorge.obiols@gmail.com>
 
 options:
   -h, --help           show this help message and exit
@@ -103,6 +103,12 @@ Installation
 Changelog
 ---------
 
+- 0.17.0  - FIX: `oe --restore` asks for confirmation before overwriting the database (#141).
+            Use -y/--yes to skip it; without a terminal (cron, scripts) -y is now required.
+            BREAKING: scripts that run --restore unattended must add -y.
+          - FIX: long options can no longer be abbreviated (argparse allow_abbrev=False), so a
+            typo like `oe --r` no longer expands to `--restore`. BREAKING for anyone relying on
+            abbreviations such as `--data`: use the full option name.
 - 0.16.20 - FIX: the postgres major declared in the manifest is now authoritative and
             always validated (a mismatch between the declared major and the actual image
             is rejected).

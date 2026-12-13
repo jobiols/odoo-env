@@ -33,7 +33,7 @@ Functionality
 
 ```
 usage: oe [-h] [-i [CLIENT]] [--org ORG] [-R] [-p] [-w] [-r] [-S] [-s] [-u] [-I MODULE] [-H] [-V] [-Q MODULES] [-c CLIENT] [-v] [-d DATABASE] [-m MODULE] [-f BACKUP_FILE] [--deploy-keys] [--no-deactivate] [--debug] [--prod] [--restore]
-          [--create-test-db] [--test-all] [--base-dir BASE_DIR]
+          [-y] [--create-test-db] [--test-all] [--base-dir BASE_DIR]
 
 Odoo Environment Manager v0.16.20 - by jeo Software <jorge.obiols@gmail.com>
 
@@ -83,7 +83,9 @@ options:
                        file found in backup_dir into the default database ([client]_prod). Use -f to
                        specify a particular backup file and -d to target a different database.
                        The restored database is deactivated automatically unless --no-deactivate is
-                       passed.
+                       passed. Asks for confirmation before overwriting the database; use -y to skip it.
+  -y, --yes            Assume yes: skip the confirmation prompt of --restore. Required when running
+                       --restore without an interactive terminal (cron, scripts).
   --create-test-db     Create a test database installing only the testable modules (those with a
                        tests/ directory) of the current directory.
   --test-all           Run all module tests with coverage and enforce the coverage threshold.

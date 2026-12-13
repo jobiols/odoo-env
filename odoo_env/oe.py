@@ -11,10 +11,13 @@ from odoo_env.odooenv import OdooEnv
 
 def parse_args():
 
+    # allow_abbrev=False: a typo like `--r` must not silently expand to
+    # `--restore` (issue #141).
     parser = argparse.ArgumentParser(
+        allow_abbrev=False,
         description=f"""
 Odoo Environment Manager v{__version__} - by jeo Software <jorge.obiols@gmail.com>
-"""
+""",
     )
     parser.add_argument(
         "-i",
@@ -198,7 +201,16 @@ Odoo Environment Manager v{__version__} - by jeo Software <jorge.obiols@gmail.co
         "the newest .zip file found in backup_dir into the default database "
         "([client]_prod). Use -f to specify a particular backup file and "
         "-d to target a different database. The restored database is "
-        "deactivated automatically unless --no-deactivate is passed.",
+        "deactivated automatically unless --no-deactivate is passed. "
+        "Asks for confirmation before overwriting the database; use -y to skip it.",
+    )
+
+    parser.add_argument(
+        "-y",
+        "--yes",
+        action="store_true",
+        help="Assume yes: skip the confirmation prompt of --restore. Required "
+        "when running --restore without an interactive terminal (cron, scripts).",
     )
 
     parser.add_argument(

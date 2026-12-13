@@ -79,7 +79,8 @@ oe --restore
 |---|---|
 | `-u` | Update modules. Use `-m module` for specific modules, or omit for all. Use `-d database` for non-default databases. |
 | `-I module` | Install a module into the client database (comma-separated for several). New modules are installed with `-i`; modules already installed are updated with `-u` instead of reinstalled. Use `-d database` for non-default databases. |
-| `--restore` | Restore a backup into the client database. By default restores the newest `.zip` in `backup_dir`. Use `-f` for a specific file, `-d` for a target database. |
+| `--restore` | Restore a backup into the client database. By default restores the newest `.zip` in `backup_dir`. Use `-f` for a specific file, `-d` for a target database. Asks for confirmation before overwriting the database. |
+| `-y`, `--yes` | Skip the `--restore` confirmation prompt. Required when running without an interactive terminal (cron, scripts). |
 | `--no-deactivate` | Skip database deactivation before restore. **Deprecated.** |
 | `--create-test-db` | Create a `[client]_test` database: restores the test seed, then installs only the testable modules (with a `tests/` directory) of the current directory. |
 

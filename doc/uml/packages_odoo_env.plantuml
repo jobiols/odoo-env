@@ -154,6 +154,7 @@ odoo_env.qa.runner --> odoo_env.services.docker_client
 odoo_env.repos --> odoo_env.config
 odoo_env.repos --> odoo_env.messages
 odoo_env.services.system --> odoo_env.config
+odoo_env.test_backup_guard --> odoo_env.constants
 odoo_env.test_backup_guard --> odoo_env.messages
 odoo_env.test_backup_guard --> odoo_env.odooenv
 odoo_env.test_backup_guard --> odoo_env.test_helpers

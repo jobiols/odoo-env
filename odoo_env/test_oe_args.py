@@ -36,6 +36,36 @@ class TestParseArgs(unittest.TestCase):
         self.assertIn("--org", out)
         self.assertNotIn("REPO_URL", out)
 
+    def test_long_option_abbreviation_is_rejected(self):
+        """Issue #141: `oe --r` must not expand to `--restore`."""
+        err = io.StringIO()
+        with (
+            patch.object(sys, "argv", ["oe", "--r"]),
+            contextlib.redirect_stderr(err),
+            self.assertRaises(SystemExit) as ctx,
+        ):
+            parse_args()
+        self.assertEqual(ctx.exception.code, 2)
+        self.assertIn("unrecognized arguments: --r", err.getvalue())
+
+    def test_short_run_option_still_parsed(self):
+        with patch.object(sys, "argv", ["oe", "-r"]):
+            args = parse_args()
+        self.assertTrue(args.run_cli)
+        self.assertFalse(args.restore)
+
+    def test_full_restore_option_still_parsed(self):
+        with patch.object(sys, "argv", ["oe", "--restore"]):
+            args = parse_args()
+        self.assertTrue(args.restore)
+        self.assertFalse(args.yes)
+
+    def test_yes_flag_parsed(self):
+        for flag in ("-y", "--yes"):
+            with patch.object(sys, "argv", ["oe", "--restore", flag]):
+                args = parse_args()
+            self.assertTrue(args.yes)
+
 
 if __name__ == "__main__":
     unittest.main()

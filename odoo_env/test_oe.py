@@ -690,7 +690,7 @@ class TestRepository(OdooEnvTestCase):
     def test_restore_links_postgres_container(self):
         """oe --restore incluye --link pg-test_client:db para que dbtools resuelva 'db'."""
         self.mock_get_manifest.side_effect = lambda path=None: TEST_CLIENT_MANIFEST
-        options = MockArgs(debug=False, client="test_client", restore=True)
+        options = MockArgs(debug=False, client="test_client", restore=True, yes=True)
         oe = OdooEnv(options)
         with patch.object(OdooEnv, "_check_backup_available"):
             cmds = oe.build_commands()
@@ -713,7 +713,7 @@ class TestRepository(OdooEnvTestCase):
         restore(), pero la firma espera 'client_name' primero.
         """
         self.mock_get_manifest.side_effect = lambda path=None: TEST_CLIENT_MANIFEST
-        options = MockArgs(debug=False, client="test_client", restore=True)
+        options = MockArgs(debug=False, client="test_client", restore=True, yes=True)
         oe = OdooEnv(options)
         with patch.object(OdooEnv, "_check_backup_available"):
             cmds = oe.build_commands()

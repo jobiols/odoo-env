@@ -27,6 +27,7 @@ class MockArgs:
             "modules_to_test": None,
             "server_help": False,
             "restore": False,
+            "yes": False,
             "create_test_db": False,
             "test_all": False,
             "no_deactivate": False,

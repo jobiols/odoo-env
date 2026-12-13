@@ -103,7 +103,35 @@ class OdooEnv:
         backup_file = get_param(self._args, "backup_file")
         no_deactivate = self._args.no_deactivate
         self._check_backup_available(backup_file)
+        if not self._args.yes and not self._confirm_restore(database, backup_file):
+            msg.inf("Restore cancelled.")
+            return []
         return self.restore(self.client.name, database, backup_file, no_deactivate)
+
+    def _confirm_restore(self, database, backup_file):
+        """Ask before `oe --restore` overwrites a database (issue #141).
+
+        Returns True only on 'y'/'yes'. Raises OeError when no answer can be
+        read (no terminal or input stream ended); -y/--yes skips this prompt.
+        """
+        source = backup_file or f"the newest backup in {self.client.backup_dir}"
+        if not sys.stdin.isatty():
+            msg.err(
+                f"--restore would overwrite database '{database}' but stdin is "
+                "not a terminal.\nCannot prompt for confirmation. Use -y/--yes "
+                "to restore without confirmation."
+            )
+        try:
+            answer = input(
+                f"This will overwrite database '{database}' with {source}. "
+                "Continue? [y/N]: "
+            )
+        except EOFError:
+            msg.err(
+                "Input stream ended while asking for restore confirmation. "
+                "Aborting. Use -y/--yes to restore without confirmation."
+            )
+        return answer.strip().lower() in ("y", "yes")
 
     def _build_test_all(self):
         config = RunnerConfig.from_oe(self._client)

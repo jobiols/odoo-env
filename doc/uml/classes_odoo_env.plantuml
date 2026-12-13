@@ -627,9 +627,13 @@ class "TestOrganizationConfig" as odoo_env.test_config.TestOrganizationConfig {
   test_save_organization_persists()
 }
 class "TestParseArgs" as odoo_env.test_oe_args.TestParseArgs {
+  test_full_restore_option_still_parsed()
   test_help_shows_client_metavar_and_org()
   test_install_name_parsed()
+  test_long_option_abbreviation_is_rejected()
   test_org_flag_parsed()
+  test_short_run_option_still_parsed()
+  test_yes_flag_parsed()
 }
 class "TestParseInstallSpec" as odoo_env.test_client.TestParseInstallSpec {
   test_bare_name_no_branch()
@@ -742,6 +746,14 @@ class "TestRestoreBackupGuard" as odoo_env.test_backup_guard.TestRestoreBackupGu
   test_specific_backup_file_missing_raises_with_available()
   test_specific_backup_file_present_passes()
 }
+class "TestRestoreConfirmation" as odoo_env.test_backup_guard.TestRestoreConfirmation {
+  test_confirmed_restore_builds_command()
+  test_declined_restore_builds_no_command()
+  test_eof_on_prompt_raises()
+  test_non_interactive_without_yes_raises()
+  test_prompt_names_backup_file()
+  test_yes_skips_prompt()
+}
 class "TestRunner" as odoo_env.qa.runner.TestRunner {
   config
   docker_client
@@ -812,6 +824,7 @@ odoo_env.command.RemovedirCommand --|> odoo_env.command.Command
 odoo_env.command.TestAllCommand --|> odoo_env.command.Command
 odoo_env.command.WriteConfigFile --|> odoo_env.command.Command
 odoo_env.test_backup_guard.TestRestoreBackupGuard --|> odoo_env.test_helpers.OdooEnvTestCase
+odoo_env.test_backup_guard.TestRestoreConfirmation --|> odoo_env.test_helpers.OdooEnvTestCase
 odoo_env.test_client.TestBuildRepoUrl --|> odoo_env.test_helpers.OeConfigPatchTestCase
 odoo_env.test_config.TestGetClientError --|> odoo_env.test_helpers.OeConfigPatchTestCase
 odoo_env.test_config.TestOrganizationConfig --|> odoo_env.test_helpers.OeConfigPatchTestCase

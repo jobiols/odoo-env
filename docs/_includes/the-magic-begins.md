@@ -157,6 +157,9 @@ oe --restore -f backup_2025_01_15.zip
 # Restore to a different database
 oe --restore -d myproject_test
 
+# Restore without the confirmation prompt (cron, scripts)
+oe --restore -y
+
 # Generate deploy keys for private repos (production only)
 oe --prod --deploy-keys
 

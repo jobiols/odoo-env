@@ -124,6 +124,7 @@ class TestRunner:
         ``generate_report()`` which already applies ``--fail-under``.
         """
         proposed = read_floor(".coverage-threshold")
+        master_raw = ""
         try:
             master_raw = subprocess.check_output(
                 ["git", "show", "origin/master:.coverage-threshold"],
@@ -198,13 +199,20 @@ class TestRunner:
         demo_flag = " --with-demo" if self.config.needs_with_demo_flag else ""
         odoo_cmd = (
             f"coverage run -p --source={shlex.quote(source)} "
-            f'"$(command -v odoo)" '
+            f'"$ODOO_BIN" '
             f"-c {shlex.quote(IN_CONFIG + 'odoo.conf')} "
             f"{db_args} "
             f"--stop-after-init --log-level=test --test-enable "
             f"-d {shlex.quote(db_name)} -i {shlex.quote(module)}{demo_flag}"
         )
-        inner = f"mkdir -p {shlex.quote(cv_dir)} && {odoo_cmd}"
+        # Images differ in the binary name: the .deb layout ships `odoo`, the
+        # venv layout ships `odoo-bin` on PATH. An empty expansion would make
+        # coverage fail with a cryptic "No file to run: '/'".
+        resolve_bin = (
+            "ODOO_BIN=$(command -v odoo || command -v odoo-bin) || "
+            "{ echo 'oe: odoo binary not found (tried odoo, odoo-bin)' >&2; exit 127; }"
+        )
+        inner = f"{resolve_bin}; " f"mkdir -p {shlex.quote(cv_dir)} && {odoo_cmd}"
 
         spec = RunSpec(
             image=self.config.image,
@@ -267,7 +275,8 @@ class TestRunner:
             errors="replace",
         ) as process:
             error_line = None
-            for raw_line in process.stdout:
+            stdout = process.stdout or ()  # stdout=PIPE, never None at runtime
+            for raw_line in stdout:
                 line = raw_line.rstrip("\r\n")
                 print(line, flush=True)
                 if error_line is None and is_error_line(line):

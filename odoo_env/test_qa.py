@@ -15,7 +15,10 @@ from typing import Any
 from unittest.mock import MagicMock, patch
 
 import odoo_env.qa.__main__ as qa_main
+from odoo_env.command import TestAllCommand
+from odoo_env.config import OeConfig
 from odoo_env.managers.environment_manager import EnvironmentManager
+from odoo_env.messages import OeError
 from odoo_env.odooenv import OdooEnv
 from odoo_env.qa import failures, threshold
 from odoo_env.qa.config import RunnerConfig
@@ -512,6 +515,14 @@ class CLITests(unittest.TestCase):
 class OeIntegrationTests(unittest.TestCase):
     """REQ-QA-010 — oe --test-all flag without breaking -Q (ADR 1)."""
 
+    def setUp(self):
+        # These tests build a real OdooEnv, whose client resolution goes through
+        # OeConfig.save_client() and would persist `client: dimec` into the
+        # developer's real ~/.config/oe/oe_config.yaml. Block disk writes.
+        patcher = patch.object(OeConfig, "_save_config_data")
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
     @patch("odoo_env.odooenv.TestRunner")
     @patch("odoo_env.config.OeConfig")
     @patch("odoo_env.odooenv.Client")
@@ -588,6 +599,45 @@ class OeIntegrationTests(unittest.TestCase):
                     commands = oe.build_commands()
         self.assertFalse(mock_runner_cls.called)
         self.assertIsInstance(commands, list)
+
+
+class CoverageBinaryResolutionTests(unittest.TestCase):
+    """oe --test-all must resolve an existing odoo binary inside the image."""
+
+    def test_coverage_cmd_resolves_odoo_bin_when_odoo_absent(self):
+        runner = TestRunner(_config())
+        joined = " ".join(runner._build_module_cmd("mod_a"))
+        self.assertIn("command -v odoo || command -v odoo-bin", joined)
+        self.assertIn('"$ODOO_BIN"', joined)
+        self.assertIn("odoo binary not found", joined)
+        self.assertIn("exit 127", joined)
+
+
+class TestAllExitCodeTests(unittest.TestCase):
+    """REQ-QA-010 — oe --test-all exits non-zero when the run gates fail."""
+
+    @staticmethod
+    def _command(run_ok, report_ok):
+        runner = MagicMock()
+        runner.run_all.return_value = run_ok
+        runner.generate_report.return_value = report_ok
+        return TestAllCommand(MagicMock(), runner=runner)
+
+    def test_execute_raises_when_module_tests_fail(self):
+        command = self._command(run_ok=False, report_ok=True)
+        with self.assertRaises(OeError):
+            command.execute()
+
+    def test_execute_raises_when_coverage_report_fails(self):
+        command = self._command(run_ok=True, report_ok=False)
+        with self.assertRaises(OeError):
+            command.execute()
+
+    def test_execute_passes_when_all_green(self):
+        command = self._command(run_ok=True, report_ok=True)
+        command.execute()
+        command._runner.run_all.assert_called_once()
+        command._runner.generate_report.assert_called_once()
 
 
 if __name__ == "__main__":

@@ -309,8 +309,12 @@ class TestAllCommand(Command):
         self._runner = runner
 
     def execute(self):
-        self._runner.run_all()
-        self._runner.generate_report()
+        tests_ok = self._runner.run_all()
+        report_ok = self._runner.generate_report()
+        if not tests_ok:
+            msg.err("Module tests failed")
+        if not report_ok:
+            msg.err("Coverage threshold not met or report generation failed")
 
 
 class QaVerdict(Enum):

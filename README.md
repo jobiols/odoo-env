@@ -34,7 +34,7 @@ Functionality
 usage: oe [-h] [-i [CLIENT]] [--org ORG] [-R] [-p] [-w] [-r] [-S] [-s] [-u] [-I MODULE] [-H] [-V] [-Q MODULES] [-c CLIENT] [-v] [-d DATABASE] [-m MODULE] [-f BACKUP_FILE] [--deploy-keys] [--no-deactivate] [--debug] [--prod] [--restore]
           [-y] [--create-test-db] [--test-all] [--base-dir BASE_DIR]
 
-Odoo Environment Manager v0.17.0 - by jeo Software <jorge.obiols@gmail.com>
+Odoo Environment Manager v0.17.1 - by jeo Software <jorge.obiols@gmail.com>
 
 options:
   -h, --help           show this help message and exit
@@ -102,6 +102,11 @@ Installation
 Changelog
 ---------
 
+- 0.17.1  - FIX: `oe --test-all` resolves the odoo binary with `command -v odoo || command -v odoo-bin`
+            (venv-layout images ship no `odoo` on PATH, so coverage died with "No file to run: '/'");
+            when neither exists it aborts with a clear message and exit 127.
+          - FIX: `oe --test-all` exits non-zero when a module fails or the coverage report fails
+            (it used to print FAILED and exit 0, so it was useless as a gate).
 - 0.17.0  - FIX: `oe --restore` asks for confirmation before overwriting the database (#141).
             Use -y/--yes to skip it; without a terminal (cron, scripts) -y is now required.
             BREAKING: scripts that run --restore unattended must add -y.

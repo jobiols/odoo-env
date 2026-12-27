@@ -208,6 +208,9 @@ class TestRunner:
         # Images differ in the binary name: the .deb layout ships `odoo`, the
         # venv layout ships `odoo-bin` on PATH. An empty expansion would make
         # coverage fail with a cryptic "No file to run: '/'".
+        # New images are always venv layout (only `odoo-bin`); the fallback to
+        # `odoo` exists for the two legacy .deb images left (14.0e and 16.0e).
+        # Once those migrate to venv, this can be simplified to `odoo-bin`.
         resolve_bin = (
             "ODOO_BIN=$(command -v odoo || command -v odoo-bin) || "
             "{ echo 'oe: odoo binary not found (tried odoo, odoo-bin)' >&2; exit 127; }"
